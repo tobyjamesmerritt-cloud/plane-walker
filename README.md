@@ -9,7 +9,7 @@ Requires Node.js 22.12 or later.
     npm ci
     npm run dev
 
-Open the address Vite prints. Walk with WASD or the arrow keys; hold Shift to jog.
+Open the address Vite prints. Walk with WASD or the arrow keys; hold Shift to jog, press Space to jump.
 
 ## Credits
 

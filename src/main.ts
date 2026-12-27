@@ -39,7 +39,7 @@ loadPerson(`${import.meta.env.BASE_URL}models/mannequin.glb`).then(
   (loaded) => {
     person = loaded;
     scene.add(person.root);
-    help.textContent = 'WASD or arrow keys to walk, hold Shift to jog';
+    help.textContent = 'WASD or arrow keys to walk, hold Shift to jog, Space to jump';
   },
   (error: unknown) => {
     help.textContent = 'The character could not be loaded.';
@@ -49,7 +49,8 @@ loadPerson(`${import.meta.env.BASE_URL}models/mannequin.glb`).then(
 
 const keys = new Set<string>();
 window.addEventListener('keydown', (e) => {
-  if (e.code.startsWith('Arrow')) e.preventDefault();
+  if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
+  if (e.code === 'Space' && !e.repeat) person?.jump();
   keys.add(e.code);
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
