@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HALF_SIZE, SPEED, step, type Walker } from '../src/movement';
+import { HALF_SIZE, JOG_SPEED, step, WALK_SPEED, type Walker } from '../src/movement';
 
 const origin: Walker = { x: 0, z: 0, heading: 0 };
 
@@ -11,7 +11,11 @@ describe('step', () => {
 
   it('does not move faster diagonally', () => {
     const w = step(origin, { x: 1, z: 1 }, 1);
-    expect(Math.hypot(w.x, w.z)).toBeCloseTo(SPEED);
+    expect(Math.hypot(w.x, w.z)).toBeCloseTo(WALK_SPEED);
+  });
+
+  it('covers more ground when jogging', () => {
+    expect(step(origin, { x: 1, z: 0 }, 1, JOG_SPEED).x).toBeCloseTo(JOG_SPEED);
   });
 
   it('faces the direction of travel', () => {

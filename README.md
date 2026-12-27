@@ -9,7 +9,11 @@ Requires Node.js 22.12 or later.
     npm ci
     npm run dev
 
-Open the address Vite prints. Walk with WASD or the arrow keys.
+Open the address Vite prints. Walk with WASD or the arrow keys; hold Shift to jog.
+
+## Credits
+
+Mannequin and animations from [Mesh2Motion](https://mesh2motion.org/) (CC0).
 
 ## Check
 
