@@ -16,6 +16,13 @@ export interface Input {
 
 const clamp = (v: number) => Math.min(HALF_SIZE, Math.max(-HALF_SIZE, v));
 
+/** Turn screen-relative input into world axes, so "forward" is always away from the camera. */
+export function cameraRelative(input: Input, yaw: number): Input {
+  const sin = Math.sin(yaw);
+  const cos = Math.cos(yaw);
+  return { x: input.x * cos + input.z * sin, z: input.z * cos - input.x * sin };
+}
+
 /** Advance the walker by dt seconds. Pure, so it can be tested without a browser. */
 export function step(w: Walker, input: Input, dt: number, speed = WALK_SPEED): Walker {
   const length = Math.hypot(input.x, input.z);

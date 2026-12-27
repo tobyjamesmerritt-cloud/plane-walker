@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { HALF_SIZE, JOG_SPEED, step, WALK_SPEED, type Walker } from './movement';
+import { cameraRelative, HALF_SIZE, JOG_SPEED, step, WALK_SPEED, type Walker } from './movement';
 import { loadPerson, type Person } from './person';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -11,7 +11,10 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xbfdcff);
 
 const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
-const cameraOffset = new THREE.Vector3(0, 2.8, 4.8);
+const CAMERA_DISTANCE = 4.8;
+const CAMERA_HEIGHT = 2.8;
+const DRAG_SENSITIVITY = 0.008; // radians per pixel
+let cameraYaw = 0; // 0 looks along -Z
 
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(HALF_SIZE * 2, HALF_SIZE * 2),
@@ -39,7 +42,7 @@ loadPerson(`${import.meta.env.BASE_URL}models/mannequin.glb`).then(
   (loaded) => {
     person = loaded;
     scene.add(person.root);
-    help.textContent = 'WASD or arrow keys to walk, hold Shift to jog, Space to jump';
+    help.textContent = 'WASD or arrow keys to walk, hold Shift to jog, Space to jump, drag to look around';
   },
   (error: unknown) => {
     help.textContent = 'The character could not be loaded.';
@@ -55,6 +58,28 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
 window.addEventListener('blur', () => keys.clear()); // avoids stuck keys after alt-tab
+
+// Left-drag orbits the camera: drag left and the camera moves left.
+const canvas = renderer.domElement;
+canvas.style.cursor = 'grab';
+canvas.style.touchAction = 'none';
+let drag: { pointerId: number; x: number } | undefined;
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  drag = { pointerId: e.pointerId, x: e.clientX };
+  canvas.setPointerCapture(e.pointerId);
+  canvas.style.cursor = 'grabbing';
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== drag?.pointerId) return;
+  cameraYaw += (e.clientX - drag.x) * DRAG_SENSITIVITY;
+  drag.x = e.clientX;
+});
+// Fires on release and on cancel, so a drag can never get stuck.
+canvas.addEventListener('lostpointercapture', () => {
+  drag = undefined;
+  canvas.style.cursor = 'grab';
+});
 
 const axis = (negative: string[], positive: string[]) =>
   Number(positive.some((k) => keys.has(k))) - Number(negative.some((k) => keys.has(k)));
@@ -80,7 +105,7 @@ renderer.setAnimationLoop((time) => {
   };
   if (person) {
     const jogging = keys.has('ShiftLeft') || keys.has('ShiftRight');
-    const next = step(walker, input, dt, jogging ? JOG_SPEED : WALK_SPEED);
+    const next = step(walker, cameraRelative(input, cameraYaw), dt, jogging ? JOG_SPEED : WALK_SPEED);
     const moving = next.x !== walker.x || next.z !== walker.z;
     walker = next;
     person.root.position.set(walker.x, 0, walker.z);
@@ -89,7 +114,11 @@ renderer.setAnimationLoop((time) => {
     person.update(dt);
   }
 
-  camera.position.set(walker.x, 0, walker.z).add(cameraOffset);
+  camera.position.set(
+    walker.x + Math.sin(cameraYaw) * CAMERA_DISTANCE,
+    CAMERA_HEIGHT,
+    walker.z + Math.cos(cameraYaw) * CAMERA_DISTANCE,
+  );
   camera.lookAt(walker.x, 1, walker.z);
   renderer.render(scene, camera);
 });

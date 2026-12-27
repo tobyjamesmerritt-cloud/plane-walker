@@ -9,7 +9,7 @@ Requires Node.js 22.12 or later.
     npm ci
     npm run dev
 
-Open the address Vite prints. Walk with WASD or the arrow keys; hold Shift to jog, press Space to jump.
+Open the address Vite prints. Walk with WASD or the arrow keys; hold Shift to jog, press Space to jump, and drag with the left mouse button to orbit the camera.
 
 ## Credits
 
