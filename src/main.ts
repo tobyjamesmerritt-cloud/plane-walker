@@ -59,13 +59,13 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keyup', (e) => keys.delete(e.code));
 window.addEventListener('blur', () => keys.clear()); // avoids stuck keys after alt-tab
 
-// Left-drag orbits the camera: drag left and the camera moves left.
+// Dragging with the left or right button orbits the camera: drag left and it moves left.
 const canvas = renderer.domElement;
 canvas.style.cursor = 'grab';
 canvas.style.touchAction = 'none';
 let drag: { pointerId: number; x: number } | undefined;
 canvas.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0) return;
+  if (e.button !== 0 && e.button !== 2) return;
   drag = { pointerId: e.pointerId, x: e.clientX };
   canvas.setPointerCapture(e.pointerId);
   canvas.style.cursor = 'grabbing';
@@ -79,6 +79,11 @@ canvas.addEventListener('pointermove', (e) => {
 canvas.addEventListener('lostpointercapture', () => {
   drag = undefined;
   canvas.style.cursor = 'grab';
+});
+
+// A context menu would swallow keyup events and leave a key stuck down.
+window.addEventListener('contextmenu', (e) => {
+  e.preventDefault(); // no menu, so keyup events keep arriving
 });
 
 const axis = (negative: string[], positive: string[]) =>
